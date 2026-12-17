@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskHub Pro &bull; David Ali</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><rect width='40' height='40' rx='10' fill='%2310b981'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='16'>TH</text></svg>">
+    <style>
+        :root {
+            --bg-base: #030712;
+            --bg-panel: rgba(15, 23, 42, 0.86);
+            --bg-card: rgba(30, 41, 59, 0.72);
+            --bg-input: rgba(2, 6, 23, 0.92);
+            --border-subtle: rgba(255, 255, 255, 0.1);
+            --border-input: #334155;
+            --emerald: #10b981;
+            --indigo: #4f46e5;
+            --violet: #7c3aed;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 88% 20%, rgba(79, 70, 229, 0.24) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(124, 58, 237, 0.18) 0%, transparent 50%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+
+        .container {
+            max-width: 1260px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 1.25rem;
+        }
+
+        main { flex-grow: 1; padding: 2rem 0; }
+
+        .glass-panel {
+            background: var(--bg-panel);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.45);
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .nav-bar {
+            min-height: 4.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        .brand-mark {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 0.75rem;
+            background: linear-gradient(135deg, var(--emerald), var(--indigo));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+            color: #fff;
+            box-shadow: 0 6px 18px rgba(16, 185, 129, 0.35);
+        }
+
+        .brand-name {
+            font-size: 1.2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, #34d399, #818cf8, #ffffff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-buttons {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            transition: all 0.18s ease;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.04);
+            color: #cbd5e1;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.48rem 0.85rem;
+            border-radius: 0.6rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.25), rgba(79, 70, 229, 0.25));
+            border-color: rgba(52, 211, 153, 0.5);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--emerald), #059669);
+            color: #fff;
+            font-weight: 700;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0.7rem;
+            font-size: 0.88rem;
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.28);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+        .btn-indigo {
+            background: linear-gradient(135deg, var(--indigo), var(--violet));
+            color: #fff;
+            font-weight: 700;
+            padding: 0.7rem 1.2rem;
+            border-radius: 0.7rem;
+            font-size: 0.88rem;
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+        }
+
+        .btn-indigo:hover { filter: brightness(1.12); }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+            font-weight: 600;
+            padding: 0.6rem 0.95rem;
+            border-radius: 0.65rem;
+            font-size: 0.84rem;
+        }
+
+        .btn-secondary:hover { background: #334155; }
+
+        .btn-danger {
+            background: rgba(244, 63, 94, 0.14);
+            color: #fda4af;
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            font-weight: 600;
+            padding: 0.45rem 0.8rem;
+            border-radius: 0.6rem;
+            font-size: 0.8rem;
+        }
+
+        .btn-danger:hover { background: var(--rose); color: #fff; }
+
+        .btn-approve {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            font-weight: 700;
+            padding: 0.42rem 0.75rem;
+            border-radius: 0.55rem;
+            font-size: 0.78rem;
+        }
+
+        .btn-approve:hover { background: var(--emerald); color: #fff; }
+
+        label {
+            display: block;
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-muted);
+            margin-bottom: 0.38rem;
+        }
+
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="datetime-local"], textarea, select {
+            width: 100%;
+            background: var(--bg-input);
+            border: 1px solid var(--border-input);
+            border-radius: 0.7rem;
+            padding: 0.68rem 0.9rem;
+            color: #fff;
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: var(--emerald);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .auth-card {
+            max-width: 450px;
+            margin: 2rem auto;
+            padding: 2.2rem;
+            border-radius: 1.25rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-box {
+            padding: 1.15rem;
+            border-radius: 1rem;
+        }
+
+        .stat-label { font-size: 0.74rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; }
+        .stat-val { font-size: 1.2rem; font-weight: 800; margin-top: 0.25rem; }
+
+        .tasks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .task-reward {
+            background: rgba(16, 185, 129, 0.16);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .task-type-pill {
+            background: rgba(129, 140, 248, 0.16);
+            color: #c7d2fe;
+            border: 1px solid rgba(129, 140, 248, 0.35);
+            padding: 0.22rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .region-pill {
+            padding: 0.22rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+
+        .region-us {
+            background: rgba(59, 130, 246, 0.18);
+            color: #93c5fd;
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        .region-ke {
+            background: rgba(16, 185, 129, 0.18);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.4);
+        }
+
+        .audio-clip-box {
+            margin-top: 0.75rem;
+            padding: 0.8rem 0.9rem;
+            border-radius: 0.75rem;
+            background: rgba(2, 6, 23, 0.78);
+            border: 1px dashed rgba(129, 140, 248, 0.45);
+            font-size: 0.82rem;
+            color: #e2e8f0;
+            white-space: pre-line;
+        }
+
+        .till-grid, .two-col-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 920px) {
+            .till-grid { grid-template-columns: 1.05fr 0.95fr; }
+            .two-col-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        .till-banner {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(79, 70, 229, 0.22));
+            border: 1px solid rgba(52, 211, 153, 0.4);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .till-number {
+            font-size: 1.75rem;
+            font-weight: 900;
+            letter-spacing: 0.06em;
+            color: #34d399;
+            font-family: monospace;
+        }
+
+        .reg-banner {
+            padding: 1.1rem 1.25rem;
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .reg-unpaid {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.45);
+            color: #fde68a;
+        }
+
+        .reg-paid {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #6ee7b7;
+        }
+
+        .reg-denied {
+            background: rgba(244, 63, 94, 0.14);
+            border: 1px solid rgba(244, 63, 94, 0.45);
+            color: #fda4af;
+        }
+
+        .profile-avatar {
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, var(--indigo), var(--emerald));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 0.85rem;
+            color: #fff;
+            flex-shrink: 0;
+        }
+
+        .review-card {
+            padding: 1.05rem 1.2rem;
+            border-radius: 0.95rem;
+            background: rgba(2, 6, 23, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 100;
+        }
+
+        .modal-box {
+            max-width: 560px;
+            width: 100%;
+            padding: 1.75rem;
+            border-radius: 1.2rem;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.84rem; }
+        th {
+            padding: 0.78rem;
+            background: rgba(2, 6, 23, 0.75);
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        td { padding: 0.78rem; border-bottom: 1px solid rgba(255, 255, 255, 0.06); vertical-align: top; }
+
+        .alert {
+            padding: 0.85rem 1rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+        }
+        .alert-success { background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+        .alert-error { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.45); color: #fda4af; }
+        .alert-warning { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.45); color: #fde68a; }
+
+        .timer-readout {
+            font-family: monospace;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #34d399;
+            background: rgba(2, 6, 23, 0.85);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            padding: 0.65rem 0.9rem;
+            border-radius: 0.7rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 1.2rem 0;
+            border-top: 1px solid var(--border-subtle);
+            font-size: 0.84rem;
+            color: var(--text-muted);
+        }
+
+        .footer-flex {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOP NAVIGATION HEADER -->
+    <header id="app-header" class="hidden glass-panel">
+        <div class="container nav-bar">
+            <div class="brand">
+                <div class="brand-mark">THP</div>
+                <span class="brand-name">TaskHub Pro</span>
+            </div>
+
+            <nav class="nav-buttons">
+                <button onclick="navigate('tasks')" id="nav-tasks" class="nav-btn active">Tasks</button>
+                <button onclick="navigate('till')" id="nav-till" class="nav-btn">Till (KES 100)</button>
+                <button onclick="navigate('reviews')" id="nav-reviews" class="nav-btn">Reviews</button>
+                <button onclick="navigate('history')" id="nav-history" class="nav-btn">My Activity</button>
+                <button onclick="navigate('admin')" id="nav-admin" class="hidden nav-btn" style="color:#c4b5fd; border-color:rgba(167,139,250,0.4);">Admin Page</button>
+                <button onclick="logout()" class="btn-danger">Logout</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+
+        <!-- SITE LOCKED / SCHEDULED VIEW -->
+        <section id="view-locked" class="hidden auth-card glass-panel">
+            <div style="text-align:center;">
+                <div class="brand-mark" style="margin:0 auto 0.85rem; width:3.25rem; height:3.25rem; font-size:1.05rem; background:linear-gradient(135deg,#f43f5e,#f59e0b);">LOCK</div>
+                <h1 id="locked-heading" style="font-size:1.5rem; font-weight:800;">Site Temporarily Locked😖</h1>
+                <p id="locked-reason-text" style="font-size:0.88rem; color:var(--text-muted); margin-top:0.5rem;">
+                    TaskHub Pro is currently locked by the administrator. Please try again later.
+                </p>
+                <div id="locked-schedule-note" style="font-size:0.8rem; color:#fde68a; margin-top:0.75rem;"></div>
+                <div style="margin-top:1.4rem; display:flex; gap:0.6rem; justify-content:center; flex-wrap:wrap;">
+                    <button type="button" onclick="returnToLoginFromLock()" class="btn-primary">Account Login</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1. LOGIN / SIGN UP VIEW -->
+        <section id="view-login" class="auth-card glass-panel">
+            <div style="text-align:center; margin-bottom:1.5rem;">
+                <div class="brand-mark" style="margin:0 auto 0.85rem; width:3.25rem; height:3.25rem; font-size:1.2rem;">TH</div>
+                <h1 id="auth-heading" style="font-size:1.55rem; font-weight:800;">Login to TaskHub Pro</h1>
+                <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">One account per email. KES 100 Till payment + Admin authorization is required to start tasks.</p>
+            </div>
+
+            <div id="auth-alert" class="hidden alert"></div>
+
+            <form onsubmit="handleAuthSubmit(event)">
+                <div id="register-name-group" class="form-group hidden">
+                    <label>Full Name</label>
+                    <input type="text" id="reg-name" placeholder="e.g. Brian Raynold">
+                </div>
+                <div id="register-role-group" class="form-group hidden">
+                    <label>Location / Role</label>
+                    <input type="text" id="reg-role" placeholder="e.g. South Africa • Translator & Reviewer">
+                </div>
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="email" id="login-email" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" id="auth-submit-btn" class="btn-primary" style="width:100%;">Sign In</button>
+            </form>
+
+            <div style="text-align:center; margin-top:1.15rem;">
+                <button type="button" onclick="toggleAuthMode()" id="auth-toggle-btn" style="background:none; color:#34d399; font-size:0.85rem; font-weight:700;">Need an account? Register here!</button>
+            </div>
+
+            <div style="margin-top:1.4rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.08); font-size:0.76rem; color:var(--text-muted); text-align:center;">
+                Built by <strong style="color:#34d399;">David Ali</strong>
+            </div>
+        </section>
+
+        <!-- 2. TASKS VIEW -->
+        <section id="view-tasks" class="hidden">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.25rem;">
+                <div>
+                    <h1 style="font-size:1.75rem; font-weight:800;">Tasks &amp; Audio Translations</h1>
+                    <p style="color:var(--text-muted); font-size:0.88rem;">Multi-step translation, localization, editing, and analysis assignments. Admin approval unlocks task execution.</p>
+                </div>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                    <button onclick="navigate('till')" class="btn-indigo">Till (KES 100) &rarr;</button>
+                    <button onclick="navigate('reviews')" class="btn-secondary">Read Reviews</button>
+                </div>
+            </div>
+
+            <!-- Admin Authorization & Payment Status Banner -->
+            <div id="registration-status-banner" class="glass-panel reg-banner reg-unpaid">
+                <div>
+                    <div id="reg-status-title" style="font-weight:800; font-size:0.95rem;">Admin Authorization Required</div>
+                    <div id="reg-status-desc" style="font-size:0.83rem; opacity:0.94;">Pay KES 100 via Till to activate your account before starting tasks.</div>
+                </div>
+                <button type="button" id="reg-action-btn" onclick="navigate('till')" class="btn-primary">Go to Till</button>
+            </div>
+
+            <div class="stats-grid">
+                <div class="glass-panel stat-box">
+                    <div class="stat-label">Task Authorization</div>
+                    <div id="stat-reg-status" class="stat-val" style="color:#fbbf24;">Pending Admin</div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-label">Tasks Completed</div>
+                    <div id="stat-completed" class="stat-val" style="color:#818cf8;">0</div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-label">Session Window</div>
+                    <div id="stat-schedule" class="stat-val" style="font-size:0.95rem; margin-top:0.35rem; color:#34d399;">Open</div>
+                </div>
+                <div class="glass-panel stat-box">
+                    <div class="stat-label">Signed-In User</div>
+                    <div id="stat-user" class="stat-val" style="font-size:0.98rem; margin-top:0.35rem; color:#e2e8f0;">—</div>
+                </div>
+            </div>
+
+            <div id="tasks-container" class="tasks-grid"></div>
+        </section>
+
+        <!-- 3. TILL VIEW (TILL NUMBER, AMOUNT, M-PESA CODE ONLY) -->
+        <section id="view-till" class="hidden">
+            <div style="margin-bottom:1.5rem;">
+                <h1 style="font-size:1.75rem; font-weight:800;">Till Payment</h1>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Enter the <strong>Amount</strong> and <strong>M-Pesa Transaction Code</strong>.</p>
+            </div>
+
+            <div class="till-grid">
+                <div class="glass-panel" style="padding:1.6rem; border-radius:1.15rem;">
+                    <div class="till-banner">
+                        <div style="font-size:0.75rem; text-transform:uppercase; font-weight:700; color:#cbd5e1;">Till Number</div>
+                        <div id="display-till-number" class="till-number">5289410</div>
+                        <div style="font-size:0.82rem; color:#fde68a; margin-top:0.35rem;">Registration Fee: <strong>KES 100</strong> &bull; Admin authorization required after payment</div>
+                    </div>
+
+                    <div id="till-alert" class="hidden alert"></div>
+
+                    <form onsubmit="handleTillPayment(event)">
+                        <div class="form-group">
+                            <label>Amount (KES)</label>
+                            <input type="number" id="till-amount" min="100" value="100" required>
+                        </div>
+                        <div class="form-group">
+                            <label>M-Pesa Transaction Code</label>
+                            <input type="text" id="till-ref" required placeholder="e.g. TKL89M20Q1">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width:100%;">Submit Payment Details</button>
+                    </form>
+                </div>
+
+                <div class="glass-panel" style="padding:1.6rem; border-radius:1.15rem;">
+                    <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:0.85rem;">Submitted Till Records</h2>
+                    <div id="till-receipts-list" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. DEDICATED REVIEWS SECTION (AMERICAN & KENYAN REVIEWS) -->
+        <section id="view-reviews" class="hidden">
+            <div style="margin-bottom:1.5rem;">
+                <h1 style="font-size:1.75rem; font-weight:800;">Client &amp; Member Reviews</h1>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Dedicated space for clients whose work was completed accurately and members sharing straightforward task &amp; payout experiences.</p>
+            </div>
+
+            <div class="two-col-grid" style="margin-bottom:1.75rem;">
+                <!-- American Clients Column -->
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h2 style="font-size:1.18rem; font-weight:800;">Clients &mdash; Accurate Work</h2>
+                        <span class="region-pill region-us">world wide</span>
+                    </div>
+                    <div id="american-reviews-list" style="display:flex; flex-direction:column; gap:0.9rem;"></div>
+                </div>
+
+                <!-- Kenyan Members Column -->
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+                        <h2 style="font-size:1.18rem; font-weight:800;">Members &mdash; Straightforward Tasks &amp; Smooth Payouts</h2>
+                        <span class="region-pill region-ke">Kenya</span>
+                    </div>
+                    <div id="kenyan-reviews-list" style="display:flex; flex-direction:column; gap:0.9rem;"></div>
+                </div>
+            </div>
+
+            <!-- Post a New Review Form -->
+            <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem; max-width:760px;">
+                <h2 style="font-size:1.15rem; font-weight:800; margin-bottom:0.35rem;">Add a Review</h2>
+                <p style="font-size:0.83rem; color:var(--text-muted); margin-bottom:1rem;">Share how your work was completed or how smooth your task has been.</p>
+                <div id="review-alert" class="hidden alert"></div>
+
+                <form onsubmit="handleAddReview(event)">
+                    <div class="two-col-grid" style="gap:1rem;">
+                        <div class="form-group">
+                            <label>Full Name</label>
+                            <input type="text" id="review-name" required placeholder="e.g. Hannah Brooks or Faith Moraa">
+                        </div>
+                        <div class="form-group">
+                            <label>Reviewer Group</label>
+                            <select id="review-region">
+                                <option value="American">American (Work Completed Accurately)</option>
+                                <option value="Kenyan">Kenyan (Straightforward Tasks &amp;)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Role / City</label>
+                        <input type="text" id="review-role" required placeholder="e.g. Austin, TX • Editorial Lead or Kisii • Task Contributor">
+                    </div>
+                    <div class="form-group">
+                        <label>Review Message</label>
+                        <textarea id="review-text" rows="3" required placeholder="Write your review..."></textarea>
+                    </div>
+                    <button type="submit" class="btn-indigo">Publish Review</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- 5. MY ACTIVITY VIEW -->
+        <section id="view-history" class="hidden">
+            <h1 style="font-size:1.75rem; font-weight:800; margin-bottom:0.35rem;">My Activity Log</h1>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:1.5rem;">Track your Till payment submissions, admin authorization status, and completed tasks.</p>
+
+            <div class="glass-panel" style="padding:1.4rem; border-radius:1.15rem; overflow-x:auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Details</th>
+                            <th>Amount / Status</th>
+                            <th>Date &amp; Time</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activity-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 6. ADMIN PAGE VIEW -->
+        <section id="view-admin" class="hidden">
+            <div style="margin-bottom:1.5rem;">
+                <h1 style="font-size:1.75rem; font-weight:800;">Admin Control Page</h1>
+                <p style="color:var(--text-muted); font-size:0.88rem;">Manage start/lockdown timer, accept or deny user access, disallow or delete users, and publish challenging tasks.</p>
+            </div>
+
+            <!-- Start & Lockdown Timer + Site Lock -->
+            <div class="two-col-grid" style="margin-bottom:1.75rem;">
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:0.4rem;">Start &amp; Lockdown Timer (Admin Only)</h2>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.85rem;">Set or reset the exact start time and lockdown time for standard users.</p>
+
+                    <div id="admin-timer-readout" class="timer-readout">Timer: Not Scheduled</div>
+                    <div id="admin-timer-alert" class="hidden alert"></div>
+
+                    <form onsubmit="handleSaveScheduleTimer(event)">
+                        <div class="form-group">
+                            <label>Start Time (Unlock / Open)</label>
+                            <input type="datetime-local" id="admin-start-time">
+                        </div>
+                        <div class="form-group">
+                            <label>Lockdown Time (Auto-Lock)</label>
+                            <input type="datetime-local" id="admin-lockdown-time">
+                        </div>
+                        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                            <button type="submit" class="btn-primary" style="flex:1;">Set / Update Timer</button>
+                            <button type="button" onclick="handleResetScheduleTimer()" class="btn-secondary">Reset Timer</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:0.4rem;">Manual Site Lock &amp; Admin Login</h2>
+                    <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.85rem;">Lock/unlock the site immediately or update admin credentials.</p>
+
+                    <div id="admin-lock-alert" class="hidden alert"></div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; padding:0.75rem 0.9rem; border-radius:0.75rem; background:rgba(2,6,23,0.75); border:1px solid var(--border-subtle); margin-bottom:0.85rem;">
+                        <span style="font-size:0.84rem; font-weight:700;">Manual Lock State:</span>
+                        <span id="admin-site-lock-badge" class="task-reward">UNLOCKED</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Lock Notice Message</label>
+                        <input type="text" id="admin-lock-message" placeholder="Site is locked by administrator. Try again later.">
+                    </div>
+                    <button type="button" id="admin-toggle-lock-btn" onclick="toggleSiteLock()" class="btn-danger" style="width:100%; margin-bottom:1.25rem;">Lock Site</button>
+
+                    <div id="admin-creds-alert" class="hidden alert"></div>
+                    <form onsubmit="handleUpdateAdminCredentials(event)">
+                        <div class="form-group">
+                            <label>Admin Email</label>
+                            <input type="email" id="admin-new-email" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Admin Password</label>
+                            <input type="password" id="admin-new-password" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn-indigo" style="width:100%;">Save Admin Credentials</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- User Management: View Info, Accept/Deny, Disallow Work, Delete User -->
+            <div class="glass-panel" style="padding:1.4rem; border-radius:1.15rem; overflow-x:auto; margin-bottom:1.75rem;">
+                <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:0.35rem;">Registered Users &amp; Task Authorization</h2>
+                <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.9rem;">Only the Admin can accept or deny users, disallow them from working, view their details, or delete accounts.</p>
+                <div id="admin-users-alert" class="hidden alert"></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User Information</th>
+                            <th>Till Payment</th>
+                            <th>Approval &amp; Work Status</th>
+                            <th style="text-align:right;">Admin Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-users-table-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Create New Task & Till Settings -->
+            <div class="two-col-grid" style="margin-bottom:1.75rem;">
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Create Challenging Task</h2>
+                    <div id="admin-task-alert" class="hidden alert"></div>
+                    <form onsubmit="handleCreateTask(event)">
+                        <div class="form-group">
+                            <label>Task Category</label>
+                            <select id="new-task-category" onchange="toggleAudioPromptField()">
+                                <option value="Audio Translation">Audio Translation</option>
+                                <option value="Localization &amp; Nuance">Localization &amp; Nuance</option>
+                                <option value="Editorial &amp; Fact-Check">Editorial &amp; Fact-Check</option>
+                                <option value="Structured Analysis">Structured Analysis</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Task Title</label>
+                            <input type="text" id="new-task-title" required placeholder="e.g. Multi-Speaker Dialect Translation & Gloss">
+                        </div>
+                        <div id="new-audio-prompt-group" class="form-group">
+                            <label>Source Transcript / Clip Context</label>
+                            <textarea id="new-task-audio-prompt" rows="2" placeholder="Paste full source dialogue or audio segment context..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Detailed Task Instructions</label>
+                            <textarea id="new-task-desc" rows="3" required placeholder="Specify thorough requirements, tone, formatting, and deliverables..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label>Reward (KES)</label>
+                            <input type="number" id="new-task-reward" min="20" required placeholder="180">
+                        </div>
+                        <button type="submit" class="btn-primary" style="width:100%;">Publish Task</button>
+                    </form>
+                </div>
+
+                <div class="glass-panel" style="padding:1.5rem; border-radius:1.15rem;">
+                    <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:1rem;">Till Number Configuration</h2>
+                    <div id="admin-till-alert" class="hidden alert"></div>
+                    <form onsubmit="handleSaveTillConfig(event)">
+                        <div class="form-group">
+                            <label>Till Number</label>
+                            <input type="text" id="admin-till-number" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Till Label</label>
+                            <input type="text" id="admin-till-name" required>
+                        </div>
+                        <button type="submit" class="btn-indigo" style="width:100%;">Update Till Number</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Existing Tasks Table -->
+            <div class="glass-panel" style="padding:1.4rem; border-radius:1.15rem; overflow-x:auto;">
+                <h2 style="font-size:1.15rem; font-weight:700; margin-bottom:0.85rem;">Active Tasks</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task</th>
+                            <th>Category</th>
+                            <th>Reward</th>
+                            <th style="text-align:right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="admin-tasks-table-body"></tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- TASK SUBMISSION MODAL -->
+    <div id="task-modal" class="hidden modal-overlay">
+        <div class="modal-box glass-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+                <span id="modal-task-category" class="task-type-pill">Audio Translation</span>
+                <span id="modal-task-reward" style="color:#34d399; font-weight:700; font-size:0.85rem;"></span>
+            </div>
+            <h2 id="modal-task-title" style="font-size:1.25rem; font-weight:800; margin-top:0.5rem;">Complete Task</h2>
+            <p id="modal-task-desc" style="color:var(--text-muted); font-size:0.88rem; margin:0.65rem 0; white-space:pre-line;"></p>
+            <div id="modal-audio-box" class="audio-clip-box hidden"></div>
+
+            <form onsubmit="handleSubmitTask(event)" style="margin-top:1rem;">
+                <div class="form-group">
+                    <label id="modal-input-label">Detailed Submission (Minimum 100 characters)</label>
+                    <textarea id="task-submission-input" rows="5" minlength="40" required placeholder="Provide a complete, thorough response following every instruction above..."></textarea>
+                </div>
+                <div style="display:flex; gap:0.75rem; justify-content:flex-end;">
+                    <button type="button" onclick="closeTaskModal()" class="btn-secondary">Cancel</button>
+                    <button type="submit" class="btn-primary">Submit Completed Work</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container footer-flex">
+            <span>&copy; 2026 TaskHub Pro. All rights reserved.</span>
+            <span style="font-weight:700; color:#34d399;">Designed &amp; Developed by David Ali</span>
+        </div>
+    </footer>
+
+    <script>
+        const REGISTRATION_FEE_KES = 100;
+        const MAX_FAILED_ATTEMPTS = 2;
+        const LOCKOUT_DURATION_MS = 120 * 1000; // 2 minutes notice after several attempts
+
+        const DEFAULT_TASKS = [
+            {
+                id: 'ch1',
+                category: 'Audio Translation',
+                title: 'Multi-Sentence Ekegusii Audio Translation & Idiom Notes',
+                audioPrompt: '[Clip 00:48 • Kisii Field Recording]\nSpeaker A: "Rero ntwabete okorwa amariko ake obwoba bw\'ekero, korende omobwiru ntwatiga korigia amakubo y\'obwoba bw\'ekero."\nSpeaker B: "Nkaire ririo omonto akorwa obwoba, nigo agokora ebisio ebi biratonye omonto onde."',
+                description: 'Translate both speakers into clear, natural English without losing idiomatic meaning, and include a brief note explaining two key cultural phrases in the passage.',
+                reward: 50
+            },
+            {
+                id: 'ch2',
+                category: 'Audio Translation',
+                title: 'Swahili Policy Briefing to Formal English Translation',
+                audioPrompt: '[Clip 01:12 • East Africa Briefing]\n"Watu wote wanapaswa kuwasilisha nyaraka kamili kabla ya tarehe ya mwisho ili kuepusha kuondolewa katika hatua ya awali ya ukaguzi wa zabuni."',
+                description: 'Produce an accurate formal English translation suitable for a procurement compliance memo, preserving every legal and procedural detail.',
+                reward: 50
+            },
+            {
+                id: 'ch3',
+                category: 'Localization & Nuance',
+                title: 'Cross-Cultural Tone Adaptation (US English vs. Kenyan English)',
+                audioPrompt: '',
+                description: 'Rewrite a customer-support escalation notice in two distinct versions: (1) direct, clear American business English and (2) polite, community-oriented Kenyan English, keeping all policy facts intact.',
+                reward: 50
+            },
+            {
+                id: 'ch4',
+                category: 'Editorial & Fact-Check',
+                title: 'Deep Proofreading, Structure & Consistency Audit',
+                audioPrompt: '',
+                description: 'Take a rough 200-word draft with grammar errors, tense shifts, and redundant phrasing, rewrite it into a crisp two-paragraph guide, and list every error you corrected.',
+                reward: 50
+            },
+            {
+                id: 'ch5',
+                category: 'Structured Analysis',
+                title: 'Workflow Bottleneck & Quality Assurance Breakdown',
+                audioPrompt: '',
+                description: 'Analyze a submission pipeline where 35% of entries fail preliminary checks due to missing attachments or unclear instructions. Propose three concrete quality checkpoints and explain how each prevents rejection.',
+                reward: 50
+            },
+            {
+                id: 'ch6',
+                category: 'Audio Translation',
+                title: 'Bilingual Dialogue Transcription & English Rendering',
+                audioPrompt: '[Clip 00:56 • Dual-Speaker Dialogue]\n"Ntwarora ebarua yawe, korende tugakora omurimo gwa rero bweka. Tafadhali tuma ripoti ya mwisho kabla ya saa kumi na moja jioni."',
+                description: 'Separate the mixed-language dialogue into clean transcribed lines and provide a complete, polished English translation with speaker labels.',
+                reward: 50
+            }
+        ];
+
+        const DEFAULT_REVIEWS = [
+            {
+                id: 'rev_us_1',
+                region: 'American',
+                name: 'Hannah Brooks',
+                role: 'Austin, TX • Localization Lead',
+                text: 'Every assignment I sent over was completed with high accuracy, natural phrasing, and zero shortcuts. The work came back structured and ready to use.',
+                date: '2026-12-08'
+            },
+            {
+                id: 'rev_us_2',
+                region: 'American',
+                name: 'Daniel Kowalski',
+                role: 'Chicago, IL • Content Operations Manager',
+                text: 'The multi-step translations and editorial checks were done thoroughly and on schedule. Details and nuance were handled properly from start to finish.',
+                date: '2026-12-11'
+            },
+            {
+                id: 'rev_us_3',
+                region: 'American',
+                name: 'Rachel Whitaker',
+                role: 'Denver, CO • Research Coordinator',
+                text: 'Clear formatting, faithful translations, and dependable follow-through. Our project deliverables were completed cleanly without needing endless revisions.',
+                date: '2026-12-14'
+            },
+            {
+                id: 'rev_ke_1',
+                region: 'Kenyan',
+                name: 'Faith Moraa',
+                role: 'Kisii • Translation Contributor',
+                text: 'The tasks are straightforward to understand once you read the instructions, and I received my money without any problem.',
+                date: '2026-12-09'
+            },
+            {
+                id: 'rev_ke_2',
+                region: 'Kenyan',
+                name: 'Brian Otieno',
+                role: 'Kisumu • Task Contributor',
+                text: 'Everything on the platform is direct and clear—no confusion on what each task requires, and payouts have come through smoothly with zero issues.',
+                date: '2026-12-12'
+            },
+            {
+                id: 'rev_ke_3',
+                region: 'Kenyan',
+                name: 'Wanjiku Kamau',
+                role: 'Nairobi • Editorial & Translation Member',
+                text: 'The instructions are straightforward and well laid out. Whenever work is approved, getting paid has been smooth and hassle-free.',
+                date: '2026-12-15'
+            }
+        ];
+
+        let adminConfig = JSON.parse(localStorage.getItem('th_admin_config')) || {
+            email: 'ad@taskhub.co.ke',
+            password: '1234567'
+        };
+
+        let siteLock = JSON.parse(localStorage.getItem('th_site_lock')) || {
+            locked: false,
+            message: 'Site is currently locked by the administrator. Please try again later.'
+        };
+
+        let scheduleTimer = JSON.parse(localStorage.getItem('th_schedule_timer')) || {
+            startTime: '',
+            lockdownTime: ''
+        };
+
+        let loginAttemptState = JSON.parse(localStorage.getItem('th_login_attempts')) || {
+            count: 0,
+            lockoutUntil: 0
+        };
+
+        let users = JSON.parse(localStorage.getItem('th_users')) || [
+            {
+                email: adminConfig.email,
+                password: adminConfig.password,
+                name: 'David Ali (Admin)',
+                role: 'Platform Administrator • Rochester',
+                isAdmin: true,
+                registrationPaid: true,
+                adminAuthorized: true,
+                canWork: true,
+                paymentStatus: 'Approved',
+                lastPaymentRef: 'ADMIN-VERIFIED',
+                lastPaymentAmount: 100
+            },
+            {
+                email: 'sample.member@taskhub.co.ke',
+                password: 'user1234',
+                name: 'Samuel Nyakundi',
+                role: '• Audio Translator',
+                isAdmin: false,
+                registrationPaid: true,
+                adminAuthorized: false,
+                canWork: true,
+                paymentStatus: 'Pending Admin Approval',
+                lastPaymentRef: 'TKL45P91K2',
+                lastPaymentAmount: 100
+            }
+        ];
+
+        let currentUser = JSON.parse(localStorage.getItem('th_current_user')) || null;
+        let tasks = JSON.parse(localStorage.getItem('th_tasks')) || DEFAULT_TASKS;
+        let completedMap = JSON.parse(localStorage.getItem('th_completed')) || {};
+        let activityLog = JSON.parse(localStorage.getItem('th_activity')) || [];
+        let reviews = JSON.parse(localStorage.getItem('th_reviews')) || DEFAULT_REVIEWS;
+        let tillConfig = JSON.parse(localStorage.getItem('th_till_config')) || {
+            number: '1111111',
+            name: 'TaskHub Till'
+        };
+
+        let isRegisterMode = false;
+        let activeTaskId = null;
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getInitials(nameOrEmail) {
+            const cleaned = String(nameOrEmail || 'TH').trim();
+            const parts = cleaned.split(/\s+/);
+            if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+            return cleaned.slice(0, 2).toUpperCase();
+        }
+
+        function saveState() {
+            localStorage.setItem('th_admin_config', JSON.stringify(adminConfig));
+            localStorage.setItem('th_site_lock', JSON.stringify(siteLock));
+            localStorage.setItem('th_schedule_timer', JSON.stringify(scheduleTimer));
+            localStorage.setItem('th_login_attempts', JSON.stringify(loginAttemptState));
+            localStorage.setItem('th_users', JSON.stringify(users));
+            localStorage.setItem('th_current_user', JSON.stringify(currentUser));
+            localStorage.setItem('th_tasks', JSON.stringify(tasks));
+            localStorage.setItem('th_completed', JSON.stringify(completedMap));
+            localStorage.setItem('th_activity', JSON.stringify(activityLog));
+            localStorage.setItem('th_reviews', JSON.stringify(reviews));
+            localStorage.setItem('th_till_config', JSON.stringify(tillConfig));
+        }
+
+        function syncCurrentUserRecord() {
+            if (!currentUser) return;
+            const idx = users.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+            if (idx > -1) {
+                currentUser = { ...users[idx] };
+            }
+        }
+
+        function evaluateScheduleStatus() {
+            const now = Date.now();
+            if (scheduleTimer.startTime) {
+                const startMs = new Date(scheduleTimer.startTime).getTime();
+                if (!Number.isNaN(startMs) && now < startMs) {
+                    return {
+                        blocked: true,
+                        label: 'Scheduled Start Pending',
+                        heading: 'Session Not Started Yet',
+                        reason: `Tasks and standard access open at ${new Date(startMs).toLocaleString()}.`
+                    };
+                }
+            }
+            if (scheduleTimer.lockdownTime) {
+                const lockMs = new Date(scheduleTimer.lockdownTime).getTime();
+                if (!Number.isNaN(lockMs) && now >= lockMs) {
+                    return {
+                        blocked: true,
+                        label: 'Lockdown Active',
+                        heading: 'Site in Lockdown',
+                        reason: `Lockdown timer reached at ${new Date(lockMs).toLocaleString()}. Please try later.`
+                    };
+                }
+            }
+            return {
+                blocked: false,
+                label: 'Open',
+                heading: 'Site Temporarily Locked',
+                reason: siteLock.message || 'Site is currently locked by the administrator for maintenance. Please try again later.'
+            };
+        }
+
+        function isSiteBlockedForUser(user) {
+            if (user && user.isAdmin) return null;
+            if (siteLock.locked) {
+                return {
+                    heading: 'Site Temporarily Locked',
+                    reason: siteLock.message || 'Site is currently locked by the administrator for maintenance. Please try again later.'
+                };
+            }
+            const sched = evaluateScheduleStatus();
+            if (sched.blocked) {
+                return {
+                    heading: sched.heading,
+                    reason: sched.reason
+                };
+            }
+            return null;
+        }
+
+        function hideAllAlerts() {
+            [
+                'auth-alert', 'till-alert', 'review-alert',
+                'admin-timer-alert', 'admin-lock-alert', 'admin-creds-alert',
+                'admin-users-alert', 'admin-task-alert', 'admin-till-alert'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.className = 'hidden alert';
+                    el.innerText = '';
+                }
+            });
+        }
+
+        window.onload = function() {
+            syncCurrentUserRecord();
+            if (currentUser) {
+                const blockInfo = isSiteBlockedForUser(currentUser);
+                if (blockInfo) {
+                    showLockedScreen(blockInfo.heading, blockInfo.reason);
+                } else {
+                    enterApp();
+                }
+            } else {
+                const blockInfo = isSiteBlockedForUser(null);
+                if (blockInfo) {
+                    showLockedScreen(blockInfo.heading, blockInfo.reason);
+                } else {
+                    showLogin();
+                }
+            }
+        };
+
+        function showLockedScreen(heading, reason) {
+            document.getElementById('app-header').classList.add('hidden');
+            ['view-login', 'view-tasks', 'view-till', 'view-reviews', 'view-history', 'view-admin'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById('locked-heading').innerText = heading || 'Site Temporarily Locked';
+            document.getElementById('locked-reason-text').innerText = reason || 'Please try again later.';
+
+            const schedParts = [];
+            if (scheduleTimer.startTime) schedParts.push(`Start: ${new Date(scheduleTimer.startTime).toLocaleString()}`);
+            if (scheduleTimer.lockdownTime) schedParts.push(`Lockdown: ${new Date(scheduleTimer.lockdownTime).toLocaleString()}`);
+            document.getElementById('locked-schedule-note').innerText = schedParts.join(' • ');
+
+            document.getElementById('view-locked').classList.remove('hidden');
+        }
+
+        function returnToLoginFromLock() {
+            document.getElementById('view-locked').classList.add('hidden');
+            showLogin();
+        }
+
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            hideAllAlerts();
+            document.getElementById('auth-heading').innerText = isRegisterMode ? 'Register New Account' : 'Login to TaskHub Pro';
+            document.getElementById('auth-submit-btn').innerText = isRegisterMode ? 'Create Account' : 'Sign In';
+            document.getElementById('auth-toggle-btn').innerText = isRegisterMode
+                ? 'Already have an account? Sign in'
+                : 'Need an account? Register here (1 email = 1 account)';
+            document.getElementById('register-name-group').classList.toggle('hidden', !isRegisterMode);
+            document.getElementById('register-role-group').classList.toggle('hidden', !isRegisterMode);
+        }
+
+        function showAuthAlert(msg, type) {
+            const box = document.getElementById('auth-alert');
+            const cls = type === 'warning' ? 'alert-warning' : (type === 'error' ? 'alert-error' : 'alert-success');
+            box.className = `alert ${cls}`;
+            box.innerText = msg;
+        }
+
+        function recordFailedLoginAttempt() {
+            const now = Date.now();
+            if (loginAttemptState.lockoutUntil > now) {
+                const secs = Math.ceil((loginAttemptState.lockoutUntil - now) / 1000);
+                showAuthAlert(`Notice: Several failed login attempts detected. Please try again later (${secs}s remaining).`, 'warning');
+                return;
+            }
+            loginAttemptState.count += 2;
+            if (loginAttemptState.count >= MAX_FAILED_ATTEMPTS) {
+                loginAttemptState.lockoutUntil = now + LOCKOUT_DURATION_MS;
+                loginAttemptState.count = 0;
+                saveState();
+                showAuthAlert('Notice: Several failed login attempts detected. Please try again later.', 'warning');
+            } else {
+                const left = MAX_FAILED_ATTEMPTS - loginAttemptState.count;
+                saveState();
+                showAuthAlert(`Invalid credentials. Notice: After several attempts (${left} more), you will be asked to try again later.`, 'error');
+            }
+        }
+
+        function handleAuthSubmit(e) {
+            e.preventDefault();
+            hideAllAlerts();
+
+            const now = Date.now();
+            if (loginAttemptState.lockoutUntil > now) {
+                const secs = Math.ceil((loginAttemptState.lockoutUntil - now) / 1000);
+                showAuthAlert(`Notice: Several attempts have been made. Please try again later (${secs}s remaining).`, 'warning');
+                return;
+            }
+
+            const email = document.getElementById('login-email').value.trim().toLowerCase();
+            const password = document.getElementById('login-password').value;
+
+            const isAdminLogin = email === adminConfig.email.toLowerCase() && password === adminConfig.password;
+            const existingUser = users.find(u => u.email.toLowerCase() === email);
+
+            if (isRegisterMode) {
+                if (existingUser || email === adminConfig.email.toLowerCase()) {
+                    showAuthAlert('This email is already registered and cannot be used twice. Sign in instead.', 'error');
+                    return;
+                }
+                const blockInfo = isSiteBlockedForUser(null);
+                if (blockInfo) {
+                    showLockedScreen(blockInfo.heading, blockInfo.reason);
+                    return;
+                }
+
+                const nameInput = document.getElementById('reg-name').value.trim();
+                const roleInput = document.getElementById('reg-role').value.trim();
+
+                const newUser = {
+                    email,
+                    password,
+                    name: nameInput || email.split('@')[0],
+                    role: roleInput || 'TaskHub Member',
+                    isAdmin: false,
+                    registrationPaid: false,
+                    adminAuthorized: false,
+                    canWork: true,
+                    paymentStatus: 'Unpaid',
+                    lastPaymentRef: '',
+                    lastPaymentAmount: 0
+                };
+
+                users.push(newUser);
+                currentUser = { ...newUser };
+                loginAttemptState = { count: 0, lockoutUntil: 0 };
+                saveState();
+                enterApp();
+                return;
+            }
+
+            if (isAdminLogin) {
+                const adminIdx = users.findIndex(u => u.isAdmin || u.email.toLowerCase() === adminConfig.email.toLowerCase());
+                const adminRecord = {
+                    email: adminConfig.email,
+                    password: adminConfig.password,
+                    name: 'David Ali (Admin)',
+                    role: 'Platform Administrator •Rochester',
+                    isAdmin: true,
+                    registrationPaid: true,
+                    adminAuthorized: true,
+                    canWork: true,
+                    paymentStatus: 'Approved',
+                    lastPaymentRef: 'ADMIN',
+                    lastPaymentAmount: 100
+                };
+                if (adminIdx > -1) users[adminIdx] = adminRecord;
+                else users.push(adminRecord);
+
+                currentUser = { ...adminRecord };
+                loginAttemptState = { count: 0, lockoutUntil: 0 };
+                saveState();
+                enterApp();
+                return;
+            }
+
+            if (!existingUser || existingUser.password !== password) {
+                recordFailedLoginAttempt();
+                return;
+            }
+
+            loginAttemptState = { count: 0, lockoutUntil: 0 };
+            currentUser = { ...existingUser };
+            saveState();
+
+            const blockInfo = isSiteBlockedForUser(currentUser);
+            if (blockInfo) {
+                showLockedScreen(blockInfo.heading, blockInfo.reason);
+                return;
+            }
+
+            enterApp();
+        }
+
+        function logout() {
+            currentUser = null;
+            saveState();
+            const blockInfo = isSiteBlockedForUser(null);
+            if (blockInfo) {
+                showLockedScreen(blockInfo.heading, blockInfo.reason);
+            } else {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('app-header').classList.add('hidden');
+            ['view-tasks', 'view-till', 'view-reviews', 'view-history', 'view-admin', 'view-locked'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById('view-login').classList.remove('hidden');
+        }
+
+        function enterApp() {
+            syncCurrentUserRecord();
+            const blockInfo = isSiteBlockedForUser(currentUser);
+            if (blockInfo) {
+                showLockedScreen(blockInfo.heading, blockInfo.reason);
+                return;
+            }
+
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-locked').classList.add('hidden');
+            document.getElementById('app-header').classList.remove('hidden');
+
+            const adminNav = document.getElementById('nav-admin');
+            if (currentUser && currentUser.isAdmin) {
+                adminNav.classList.remove('hidden');
+            } else {
+                adminNav.classList.add('hidden');
+            }
+
+            navigate('tasks');
+        }
+
+        function navigate(route) {
+            syncCurrentUserRecord();
+            const blockInfo = isSiteBlockedForUser(currentUser);
+            if (blockInfo) {
+                showLockedScreen(blockInfo.heading, blockInfo.reason);
+                return;
+            }
+
+            hideAllAlerts();
+            ['view-tasks', 'view-till', 'view-reviews', 'view-history', 'view-admin'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            ['nav-tasks', 'nav-till', 'nav-reviews', 'nav-history', 'nav-admin'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+
+            if (route === 'admin' && (!currentUser || !currentUser.isAdmin)) {
+                route = 'tasks';
+            }
+
+            document.getElementById(`view-${route}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`nav-${route}`);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            if (route === 'tasks') renderTasks();
+            if (route === 'till') renderTillView();
+            if (route === 'reviews') renderReviews();
+            if (route === 'history') renderActivity();
+            if (route === 'admin') renderAdminView();
+        }
+
+        // Only Admin authorization + canWork allows a user to do tasks (after paying)
+        function canUserDoTasks() {
+            if (!currentUser) return false;
+            if (currentUser.isAdmin) return true;
+            return Boolean(currentUser.adminAuthorized && currentUser.canWork);
+        }
+
+        function renderTasks() {
+            syncCurrentUserRecord();
+            const allowed = canUserDoTasks();
+            const doneIds = completedMap[currentUser.email] || [];
+            const sched = evaluateScheduleStatus();
+
+            const banner = document.getElementById('registration-status-banner');
+            const regTitle = document.getElementById('reg-status-title');
+            const regDesc = document.getElementById('reg-status-desc');
+            const regBtn = document.getElementById('reg-action-btn');
+            const statReg = document.getElementById('stat-reg-status');
+
+            if (currentUser.isAdmin) {
+                banner.className = 'glass-panel reg-banner reg-paid';
+                regTitle.innerText = 'Admin Access Active';
+                regDesc.innerText = 'You have full administrator access to authorize users, manage timers, and publish tasks.';
+                regBtn.classList.add('hidden');
+                statReg.innerText = 'Admin Authorized';
+                statReg.style.color = '#34d399';
+            } else if (!currentUser.canWork || currentUser.paymentStatus === 'Denied') {
+                banner.className = 'glass-panel reg-banner reg-denied';
+                regTitle.innerText = 'Task Access not granted / pleas refresh';
+                regDesc.innerText = 'The Admin has not authorization task work for your account.Pleas wait after 60 sec';
+                regBtn.classList.add('hidden');
+                statReg.innerText = 'Not Allowed';
+                statReg.style.color = '#fda4af';
+            } else if (allowed) {
+                banner.className = 'glass-panel reg-banner reg-paid';
+                regTitle.innerText = 'You have been Authorized to Start Tasks';
+                regDesc.innerText = 'You have been granted access. You can start and submit challenging tasks.';
+                regBtn.classList.add('hidden');
+                statReg.innerText = 'Authorized';
+                statReg.style.color = '#34d399';
+            } else if (currentUser.registrationPaid) {
+                banner.className = 'glass-panel reg-banner reg-unpaid';
+                regTitle.innerText = 'Payment Recorded — Awaiting Authorization';
+                regDesc.innerText = 'You have submitted payment, wait for authorization to start doing tasks.';
+                regBtn.classList.add('hidden');
+                statReg.innerText = 'Pending Admin';
+                statReg.style.color = '#fbbf24';
+            } else {
+                banner.className = 'glass-panel reg-banner reg-unpaid';
+                regTitle.innerText = 'KES 100 Till Payment & wait for Authorization';
+                regDesc.innerText = 'Pay KES 100 via Till and wait for authorization before starting any task.';
+                regBtn.classList.remove('hidden');
+                statReg.innerText = 'Unpaid / Pending';
+                statReg.style.color = '#fbbf24';
+            }
+
+            document.getElementById('stat-completed').innerText = doneIds.length;
+            document.getElementById('stat-schedule').innerText = sched.label;
+            document.getElementById('stat-user').innerText = currentUser.name || currentUser.email;
+
+            const container = document.getElementById('tasks-container');
+            if (tasks.length === 0) {
+                container.innerHTML = `<div class="glass-panel" style="grid-column:1/-1; padding:2rem; border-radius:1rem; text-align:center; color:var(--text-muted);">No tasks available right now.</div>`;
+                return;
+            }
+
+            container.innerHTML = tasks.map(t => {
+                const isDone = doneIds.includes(t.id);
+                const audioHtml = t.audioPrompt
+                    ? `<div class="audio-clip-box"><strong>Source Prompt / Excerpt:</strong>\n${escapeHtml(t.audioPrompt)}</div>`
+                    : '';
+
+                let actionBtn = '';
+                if (isDone) {
+                    actionBtn = `<button type="button" class="btn-secondary" style="width:100%; opacity:0.65; cursor:default;">Completed</button>`;
+                } else if (!allowed) {
+                    const label = currentUser.registrationPaid
+                        ? 'Awaiting Authorization'
+                        : 'Authorization Required';
+                    actionBtn = `<button type="button" disabled class="btn-secondary" style="width:100%;">${label}</button>`;
+                } else {
+                    actionBtn = `<button type="button" onclick="openTaskModal('${escapeHtml(t.id)}')" class="btn-primary" style="width:100%;">Start Task</button>`;
+                }
+
+                return `
+                    <div class="glass-card">
+                        <div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+                                <span class="task-type-pill">${escapeHtml(t.category || 'Challenging Task')}</span>
+                                <span class="task-reward">KES ${Number(t.reward)}</span>
+                            </div>
+                            <h3 style="font-size:1.08rem; font-weight:700;">${escapeHtml(t.title)}</h3>
+                            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.45rem; white-space:pre-line;">${escapeHtml(t.description)}</p>
+                            ${audioHtml}
+                        </div>
+                        <div style="margin-top:1.25rem; padding-top:0.9rem; border-top:1px solid rgba(255,255,255,0.08);">
+                            ${actionBtn}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openTaskModal(taskId) {
+            syncCurrentUserRecord();
+            if (!canUserDoTasks()) {
+                renderTasks();
+                return;
+            }
+
+            const task = tasks.find(t => t.id === taskId);
+            if (!task) return;
+            activeTaskId = taskId;
+
+            document.getElementById('modal-task-category').innerText = task.category || 'Challenging Task';
+            document.getElementById('modal-task-title').innerText = task.title;
+            document.getElementById('modal-task-reward').innerText = `Reward: KES ${task.reward}`;
+            document.getElementById('modal-task-desc').innerText = task.description;
+
+            const audioBox = document.getElementById('modal-audio-box');
+            if (task.audioPrompt) {
+                audioBox.classList.remove('hidden');
+                audioBox.innerText = `Source Prompt / Excerpt:\n${task.audioPrompt}`;
+            } else {
+                audioBox.classList.add('hidden');
+            }
+
+            document.getElementById('task-submission-input').value = '';
+            document.getElementById('task-modal').classList.remove('hidden');
+        }
+
+        function closeTaskModal() {
+            activeTaskId = null;
+            document.getElementById('task-modal').classList.add('hidden');
+        }
+
+        function handleSubmitTask(e) {
+            e.preventDefault();
+            syncCurrentUserRecord();
+            if (!canUserDoTasks()) {
+                closeTaskModal();
+                renderTasks();
+                return;
+            }
+
+            const task = tasks.find(t => t.id === activeTaskId);
+            const proof = document.getElementById('task-submission-input').value.trim();
+            if (!task || proof.length < 40) return;
+
+            if (!completedMap[currentUser.email]) completedMap[currentUser.email] = [];
+            if (!completedMap[currentUser.email].includes(task.id)) {
+                completedMap[currentUser.email].push(task.id);
+                activityLog.unshift({
+                    user: currentUser.email,
+                    type: task.category || 'Task Completed',
+                    details: `${task.title} — "${proof.slice(0, 85)}"`,
+                    amount: `KES ${task.reward}`,
+                    date: new Date().toLocaleString()
+                });
+                saveState();
+            }
+
+            closeTaskModal();
+            renderTasks();
+        }
+
+        function renderTillView() {
+            document.getElementById('display-till-number').innerText = tillConfig.number;
+
+            const userReceipts = activityLog.filter(a => a.user === currentUser.email && a.type === 'Till Payment');
+            const listEl = document.getElementById('till-receipts-list');
+
+            if (userReceipts.length === 0) {
+                listEl.innerHTML = `<p style="font-size:0.85rem; color:var(--text-muted);">No Till entries recorded yet.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = userReceipts.slice(0, 6).map(r => `
+                <div style="padding:0.85rem; border-radius:0.75rem; background:rgba(2,6,23,0.65); border:1px solid rgba(255,255,255,0.07); display:flex; justify-content:space-between; align-items:center; gap:0.75rem;">
+                    <div>
+                        <div style="font-size:0.86rem; font-weight:700;">${escapeHtml(r.details)}</div>
+                        <div style="font-size:0.74rem; color:var(--text-muted);">${escapeHtml(r.date)}</div>
+                    </div>
+                    <span style="font-weight:800; color:#34d399; font-size:0.88rem; white-space:nowrap;">${escapeHtml(r.amount)}</span>
+                </div>
+            `).join('');
+        }
+
+        function handleTillPayment(e) {
+            e.preventDefault();
+            const amount = Number(document.getElementById('till-amount').value);
+            const ref = document.getElementById('till-ref').value.trim().toUpperCase();
+            const alertBox = document.getElementById('till-alert');
+
+            if (!ref || amount < REGISTRATION_FEE_KES) {
+                alertBox.className = 'alert alert-error';
+                alertBox.innerText = `Enter a valid M-Pesa code and an amount of at least KES ${REGISTRATION_FEE_KES}.`;
+                return;
+            }
+
+            const idx = users.findIndex(u => u.email.toLowerCase() === currentUser.email.toLowerCase());
+            if (idx > -1) {
+                users[idx].registrationPaid = true;
+                users[idx].paymentStatus = 'Pending for Approval';
+                users[idx].lastPaymentRef = ref;
+                users[idx].lastPaymentAmount = amount;
+                if (!users[idx].isAdmin) {
+                    users[idx].adminAuthorized = false;
+                }
+                currentUser = { ...users[idx] };
+            }
+
+            activityLog.unshift({
+                user: currentUser.email,
+                type: 'Till Payment',
+                details: `Till ${tillConfig.number} • M-Pesa Code: ${ref} (Pending for Approval)`,
+                amount: `KES ${amount}`,
+                date: new Date().toLocaleString()
+            });
+
+            saveState();
+            renderTillView();
+            e.target.reset();
+            document.getElementById('till-amount').value = REGISTRATION_FEE_KES;
+
+            alertBox.className = 'alert alert-success';
+            alertBox.innerText = `Till ${tillConfig.number} | Amount: KES ${amount} | M-Pesa Code: ${ref}. Waiting for authorization to start tasks.`;
+        }
+
+        function renderReviews() {
+            const usList = document.getElementById('american-reviews-list');
+            const keList = document.getElementById('kenyan-reviews-list');
+
+            const usReviews = reviews.filter(r => r.region === 'American');
+            const keReviews = reviews.filter(r => r.region === 'Kenyan');
+
+            const renderCard = (r, pillClass) => `
+                <div class="review-card">
+                    <div style="display:flex; gap:0.75rem; align-items:flex-start;">
+                        <div class="profile-avatar">${escapeHtml(getInitials(r.name))}</div>
+                        <div style="flex:1; min-width:0;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                                <strong style="font-size:0.94rem;">${escapeHtml(r.name)}</strong>
+                                <span class="region-pill ${pillClass}">${escapeHtml(r.region)}</span>
+                            </div>
+                            <div style="font-size:0.76rem; color:#34d399; font-weight:600; margin-top:0.1rem;">${escapeHtml(r.role)} &bull; ${escapeHtml(r.date)}</div>
+                            <p style="font-size:0.86rem; color:#e2e8f0; margin-top:0.55rem;">“${escapeHtml(r.text)}”</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            usList.innerHTML = usReviews.length
+                ? usReviews.map(r => renderCard(r, 'region-us')).join('')
+                : `<p style="font-size:0.85rem; color:var(--text-muted);">No American reviews yet.</p>`;
+
+            keList.innerHTML = keReviews.length
+                ? keReviews.map(r => renderCard(r, 'region-ke')).join('')
+                : `<p style="font-size:0.85rem; color:var(--text-muted);">No Kenyan reviews yet.</p>`;
+        }
+
+        function handleAddReview(e) {
+            e.preventDefault();
+            const name = document.getElementById('review-name').value.trim();
+            const region = document.getElementById('review-region').value;
+            const role = document.getElementById('review-role').value.trim();
+            const text = document.getElementById('review-text').value.trim();
+            if (!name || !role || !text) return;
+
+            reviews.unshift({
+                id: 'rev_' + Date.now(),
+                region,
+                name,
+                role,
+                text,
+                date: new Date().toLocaleDateString()
+            });
+
+            saveState();
+            e.target.reset();
+            renderReviews();
+
+            const box = document.getElementById('review-alert');
+            box.className = 'alert alert-success';
+            box.innerText = 'Your review has been added.';
+        }
+
+        function renderActivity() {
+            const tbody = document.getElementById('activity-table-body');
+            const rows = currentUser.isAdmin ? activityLog : activityLog.filter(a => a.user === currentUser.email);
+
+            if (rows.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.5rem;">No activity recorded yet.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = rows.map(item => `
+                <tr>
+                    <td><strong>${escapeHtml(item.type)}</strong>${currentUser.isAdmin ? `<div style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(item.user)}</div>` : ''}</td>
+                    <td style="color:#e2e8f0;">${escapeHtml(item.details)}</td>
+                    <td style="font-weight:800; color:#34d399; white-space:nowrap;">${escapeHtml(item.amount)}</td>
+                    <td style="color:var(--text-muted); font-size:0.78rem; white-space:nowrap;">${escapeHtml(item.date)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function toggleAudioPromptField() {
+            const cat = document.getElementById('new-task-category').value;
+            document.getElementById('new-audio-prompt-group').classList.toggle('hidden', cat !== 'Audio Translation');
+        }
+
+        function formatScheduleReadout() {
+            const parts = [];
+            if (scheduleTimer.startTime) {
+                parts.push(`Start: ${new Date(scheduleTimer.startTime).toLocaleString()}`);
+            }
+            if (scheduleTimer.lockdownTime) {
+                parts.push(`Lockdown: ${new Date(scheduleTimer.lockdownTime).toLocaleString()}`);
+            }
+            if (!parts.length) return 'Timer: Not Scheduled';
+            return `Timer (${evaluateScheduleStatus().label}) • ${parts.join(' | ')}`;
+        }
+
+        function renderAdminView() {
+            document.getElementById('admin-till-number').value = tillConfig.number;
+            document.getElementById('admin-till-name').value = tillConfig.name;
+            document.getElementById('admin-new-email').value = adminConfig.email;
+            document.getElementById('admin-new-password').value = adminConfig.password;
+            document.getElementById('admin-lock-message').value = siteLock.message || '';
+            document.getElementById('admin-start-time').value = scheduleTimer.startTime || '';
+            document.getElementById('admin-lockdown-time').value = scheduleTimer.lockdownTime || '';
+            document.getElementById('admin-timer-readout').innerText = formatScheduleReadout();
+            toggleAudioPromptField();
+
+            const lockBadge = document.getElementById('admin-site-lock-badge');
+            const lockBtn = document.getElementById('admin-toggle-lock-btn');
+
+            if (siteLock.locked) {
+                lockBadge.innerText = 'LOCKED';
+                lockBadge.style.background = 'rgba(244,63,94,0.18)';
+                lockBadge.style.color = '#fda4af';
+                lockBadge.style.borderColor = 'rgba(244,63,94,0.45)';
+                lockBtn.className = 'btn-primary';
+                lockBtn.innerText = 'Unlock Site';
+            } else {
+                lockBadge.innerText = 'UNLOCKED';
+                lockBadge.style.background = 'rgba(16,185,129,0.16)';
+                lockBadge.style.color = '#6ee7b7';
+                lockBadge.style.borderColor = 'rgba(16,185,129,0.35)';
+                lockBtn.className = 'btn-danger';
+                lockBtn.innerText = 'Lock Site';
+            }
+
+            renderAdminUsersTable();
+            renderAdminTasksTable();
+        }
+
+        function renderAdminUsersTable() {
+            const tbody = document.getElementById('admin-users-table-body');
+            if (!users.length) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.25rem;">No users found.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const isSelfOrAdmin = Boolean(u.isAdmin);
+                const authBadge = u.adminAuthorized
+                    ? `<span class="task-reward">Authorized</span>`
+                    : `<span class="task-type-pill" style="background:rgba(245,158,11,0.16); color:#fde68a; border-color:rgba(245,158,11,0.4);">Pending / Denied</span>`;
+                const workBadge = u.canWork
+                    ? `<span style="font-size:0.75rem; color:#6ee7b7; display:block; margin-top:0.25rem;">Can Work: Allowed</span>`
+                    : `<span style="font-size:0.75rem; color:#fda4af; display:block; margin-top:0.25rem;">Can Work: Disallowed</span>`;
+
+                const payInfo = u.lastPaymentRef
+                    ? `<div><strong>${escapeHtml(u.paymentStatus || 'Recorded')}</strong></div><div style="font-size:0.75rem; color:#34d399;">Code: ${escapeHtml(u.lastPaymentRef)} (KES ${Number(u.lastPaymentAmount || 100)})</div>`
+                    : `<span style="color:var(--text-muted);">No Till entry</span>`;
+
+                const actionButtons = isSelfOrAdmin
+                    ? `<span style="font-size:0.78rem; color:var(--text-muted);">Admin Account</span>`
+                    : `
+                        <div style="display:flex; gap:0.4rem; justify-content:flex-end; flex-wrap:wrap;">
+                            <button type="button" onclick="adminAcceptUser('${escapeHtml(u.email)}')" class="btn-approve">Accept</button>
+                            <button type="button" onclick="adminDenyUser('${escapeHtml(u.email)}')" class="btn-danger">Deny</button>
+                            <button type="button" onclick="adminToggleWorkPermission('${escapeHtml(u.email)}')" class="btn-secondary">${u.canWork ? 'Disallow Work' : 'Allow Work'}</button>
+                            <button type="button" onclick="adminDeleteUser('${escapeHtml(u.email)}')" class="btn-danger">Delete</button>
+                        </div>
+                    `;
+
+                return `
+                    <tr>
+                        <td>
+                            <strong>${escapeHtml(u.name)}</strong>
+                            <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(u.email)}</div>
+                            <div style="font-size:0.75rem; color:#cbd5e1;">${escapeHtml(u.role || 'Member')}</div>
+                        </td>
+                        <td>${payInfo}</td>
+                        <td>${authBadge}${workBadge}</td>
+                        <td style="text-align:right;">${actionButtons}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function adminAcceptUser(email) {
+            const target = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target || target.isAdmin) return;
+            target.adminAuthorized = true;
+            target.canWork = true;
+            target.paymentStatus = 'Approved';
+            saveState();
+            renderAdminUsersTable();
+            const box = document.getElementById('admin-users-alert');
+            box.className = 'alert alert-success';
+            box.innerText = `${target.name} (${target.email}) is now accepted and authorized to start tasks.`;
+        }
+
+        function adminDenyUser(email) {
+            const target = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target || target.isAdmin) return;
+            target.adminAuthorized = false;
+            target.canWork = false;
+            target.paymentStatus = 'Denied';
+            saveState();
+            renderAdminUsersTable();
+            const box = document.getElementById('admin-users-alert');
+            box.className = 'alert alert-warning';
+            box.innerText = `${target.name} (${target.email}) has been denied task authorization.`;
+        }
+
+        function adminToggleWorkPermission(email) {
+            const target = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target || target.isAdmin) return;
+            target.canWork = !target.canWork;
+            if (!target.canWork) target.adminAuthorized = false;
+            saveState();
+            renderAdminUsersTable();
+            const box = document.getElementById('admin-users-alert');
+            box.className = 'alert alert-success';
+            box.innerText = target.canWork
+                ? `${target.name} is now allowed to work once authorized.`
+                : `${target.name} is disallowed from working on tasks.`;
+        }
+
+        function adminDeleteUser(email) {
+            const target = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!target || target.isAdmin) return;
+            users = users.filter(u => u.email.toLowerCase() !== email.toLowerCase());
+            delete completedMap[target.email];
+            saveState();
+            renderAdminUsersTable();
+            const box = document.getElementById('admin-users-alert');
+            box.className = 'alert alert-success';
+            box.innerText = `User account ${target.email} has been deleted.`;
+        }
+
+        function handleSaveScheduleTimer(e) {
+            e.preventDefault();
+            scheduleTimer = {
+                startTime: document.getElementById('admin-start-time').value,
+                lockdownTime: document.getElementById('admin-lockdown-time').value
+            };
+            saveState();
+            document.getElementById('admin-timer-readout').innerText = formatScheduleReadout();
+            const box = document.getElementById('admin-timer-alert');
+            box.className = 'alert alert-success';
+            box.innerText = 'Start and lockdown timer saved.';
+        }
+
+        function handleResetScheduleTimer() {
+            scheduleTimer = { startTime: '', lockdownTime: '' };
+            document.getElementById('admin-start-time').value = '';
+            document.getElementById('admin-lockdown-time').value = '';
+            saveState();
+            document.getElementById('admin-timer-readout').innerText = formatScheduleReadout();
+            const box = document.getElementById('admin-timer-alert');
+            box.className = 'alert alert-success';
+            box.innerText = 'Schedule timer has been reset.';
+        }
+
+        function toggleSiteLock() {
+            const msg = document.getElementById('admin-lock-message').value.trim();
+            siteLock.locked = !siteLock.locked;
+            if (msg) siteLock.message = msg;
+            saveState();
+            renderAdminView();
+
+            const box = document.getElementById('admin-lock-alert');
+            box.className = 'alert alert-success';
+            box.innerText = siteLock.locked
+                ? 'Site is now manually LOCKED.'
+                : 'Site is now manually UNLOCKED.';
+        }
+
+        function handleUpdateAdminCredentials(e) {
+            e.preventDefault();
+            const newEmail = document.getElementById('admin-new-email').value.trim().toLowerCase();
+            const newPassword = document.getElementById('admin-new-password').value;
+            if (!newEmail || !newPassword) return;
+
+            const oldEmail = adminConfig.email.toLowerCase();
+            adminConfig = { email: newEmail, password: newPassword };
+
+            const existingIdx = users.findIndex(u => u.email.toLowerCase() === oldEmail || u.isAdmin);
+            if (existingIdx > -1) {
+                users[existingIdx].email = newEmail;
+                users[existingIdx].password = newPassword;
+                users[existingIdx].isAdmin = true;
+            }
+
+            if (currentUser && currentUser.isAdmin) {
+                currentUser.email = newEmail;
+                currentUser.password = newPassword;
+            }
+
+            saveState();
+
+            const box = document.getElementById('admin-creds-alert');
+            box.className = 'alert alert-success';
+            box.innerText = `Admin credentials updated to ${newEmail}.`;
+        }
+
+        function renderAdminTasksTable() {
+            const tbody = document.getElementById('admin-tasks-table-body');
+            if (tasks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.25rem;">No tasks created.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = tasks.map(t => `
+                <tr>
+                    <td>
+                        <strong>${escapeHtml(t.title)}</strong>
+                        <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(t.description)}</div>
+                        ${t.audioPrompt ? `<div style="font-size:0.75rem; color:#a5b4fc; margin-top:0.25rem; white-space:pre-line;">${escapeHtml(t.audioPrompt)}</div>` : ''}
+                    </td>
+                    <td><span class="task-type-pill">${escapeHtml(t.category || 'Challenging Task')}</span></td>
+                    <td style="color:#34d399; font-weight:700; white-space:nowrap;">KES ${Number(t.reward)}</td>
+                    <td style="text-align:right;">
+                        <button type="button" onclick="deleteTask('${escapeHtml(t.id)}')" class="btn-danger">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function handleCreateTask(e) {
+            e.preventDefault();
+            const category = document.getElementById('new-task-category').value;
+            const title = document.getElementById('new-task-title').value.trim();
+            const audioPrompt = category === 'Audio Translation'
+                ? document.getElementById('new-task-audio-prompt').value.trim()
+                : '';
+            const description = document.getElementById('new-task-desc').value.trim();
+            const reward = Number(document.getElementById('new-task-reward').value);
+            if (!title || !description || reward <= 0) return;
+
+            tasks.unshift({
+                id: 'task_' + Date.now(),
+                category,
+                title,
+                audioPrompt,
+                description,
+                reward
+            });
+            saveState();
+            e.target.reset();
+            renderAdminView();
+
+            const alertBox = document.getElementById('admin-task-alert');
+            alertBox.className = 'alert alert-success';
+            alertBox.innerText = 'New challenging task published!';
+        }
+
+        function deleteTask(taskId) {
+            tasks = tasks.filter(t => t.id !== taskId);
+            saveState();
+            renderAdminView();
+        }
+
+        function handleSaveTillConfig(e) {
+            e.preventDefault();
+            tillConfig = {
+                number: document.getElementById('admin-till-number').value.trim(),
+                name: document.getElementById('admin-till-name').value.trim()
+            };
+            saveState();
+
+            const alertBox = document.getElementById('admin-till-alert');
+            alertBox.className = 'alert alert-success';
+            alertBox.innerText = 'Till number updated!';
+        }
+    </script>
+</body>
+</html>
